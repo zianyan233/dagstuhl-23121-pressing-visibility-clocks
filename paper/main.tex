@@ -1,0 +1,368 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Yuanhongde Wang},pdftitle={Counting full pressing sequences on paths by forbidden visibility}}
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{.15in}
+\setlength{\textheight}{8.8in}
+\setlength{\topmargin}{-.55in}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\vx}{\mathcal V}
+\newcommand{\bad}{\mathcal D}
+\title{Counting full pressing sequences on paths\\by forbidden visibility}
+\author{Yuanhongde Wang}
+\date{Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give another proof of the known polynomial-time answer to the
+counting question of Mikl\'os at Dagstuhl Seminar 23121.
+We encode a black-and-white path by a proper three-coloring with
+two permanent endpoints. A permutation succeeds precisely when no
+two equal colors ever become consecutive. Instead of splitting at
+the last press, we allow ties in a discrete clock, subtract failures
+according to the first forbidden pair seen from the left, and
+recover permutations by a finite difference. The method works for
+an arbitrary list of forbidden pairs. It uses $O(n^5)$ integer
+operations, not an improvement on Ferudun's cubic algorithm for
+paths. A Lean development verifies the reduction and the exact
+answer for every table satisfying the finite recurrence.
+\end{abstract}
+
+\section{Which sequences are counted?}
+
+The first question in Istv\'an Mikl\'os's contribution
+\cite[\S4.8, p.~71]{M} concerns a path on $1,\ldots,n$, each site
+independently specified as black or white by an input bit $w_i$,
+with black denoted by 1. One may delete a black site, reversing
+the colors of its surviving neighbors and joining them if both
+exist. The surviving sites therefore always form a path in their
+original order. Count permutations of the \emph{sites} that permit
+all $n$ deletions. In particular a final white singleton is a
+failure. The empty path has one order.
+
+\begin{theorem}\label{main}
+For every such path the exact count is computable in polynomial
+bit time. More generally, put two permanent sites at $0,n+1$ and
+specify any set $\bad$ of pairs $(i,j)$ with $0\le i<j\le n+1$.
+Count the permutations of the interior sites for which no pair in
+$\bad$ is consecutive in the surviving order at any time, including
+initially and finally. For $n\ge 2$ this takes $O(n^5)$ arithmetic
+operations on $O(n\log n)$-bit integers and $O(n^4)$ integer cells.
+\end{theorem}
+
+The path conclusion is known: Ferudun \cite[Theorem 1, Proposition 4]{F}
+also treats cycles and sequences that need not use every vertex.
+We give a different algorithm, not a priority claim. The general
+forbidden-pair statement is our formulation, not a question attributed
+to Mikl\'os. We do not address the separate mixing question. The
+all-white edgeless stopping convention of Bixby, Flint and Mikl\'os
+\cite[pp.~46--47]{BFM} would change the count; we use the report's
+full-length definition throughout.
+
+\section{Two permanent colors}
+
+Set $c_0=0,c_1=1$, using the alphabet $\{0,1,2\}$. Given
+$c_{i-1}\ne c_i$, set $c_{i+1}=c_{i-1}$ when $w_i=0$, and take
+the third color otherwise. This defines the word through $c_{n+1}$,
+and adjacent letters are distinct. In particular the initial bit at
+$i$ is the indicator of $c_{i-1}\ne c_{i+1}$.
+
+\begin{lemma}\label{word}
+A permutation succeeds if and only if every surviving word,
+including its two permanent letters, is properly colored.
+\end{lemma}
+\begin{proof}
+As long as play is legal, the bit of each surviving interior site
+is the inequality indicator for its two current flanking colors.
+Indeed, delete the middle letter of a triple $a,b,c$. By this
+invariant the deletion is legal precisely when $a\ne c$, which
+is precisely the condition for the shorter word to remain proper.
+In that case $a,b,c$ are all distinct. If $a$ is not permanent,
+its other neighbor has color $x\ne a$, hence $x$ is exactly one
+of $b,c$. Replacing the test $x\ne b$ by $x\ne c$ flips its bit.
+The same holds on the right; nothing changes farther away.
+This proves the invariant and both implications by induction.
+With just one interior site, the two permanent colors still
+determine its bit.
+\end{proof}
+
+Thus take $\bad=\{(i,j):i<j,\ c_i=c_j\}$. In reverse order these
+are proper buildings in the sense of Holroyd and Liggett
+\cite[definition before Lemma 9]{HL}, with the two endpoints
+inserted first in a fixed order. For an ordinary unpinned word
+one can instead forbid equal colors only among the interior sites,
+with no restrictions involving the permanent sites. This also
+explains why it is natural to work with arbitrary forbidden pairs.
+
+\section{Clocks with ties}
+
+Give each interior site a height in $[r]=\{0,\ldots,r-1\}$, with
+$[0]=\varnothing$, and both endpoints height $r$. Call $i<j$
+\emph{visible} when
+\begin{equation}\label{vis}
+ t_k<\min(t_i,t_j)\qquad(i<k<j).
+\end{equation}
+This is horizontal visibility \cite{GMS}. At threshold $s$ keep
+the positions of height at least $s$, for $0\le s\le r$. Two
+sites are consecutive at some threshold exactly when they are
+visible: use $s=\min(t_i,t_j)$ for the converse. In particular
+crossing pairs cannot both be visible. For $a<i<j<k$, visibility
+of $(a,j)$ requires $t_i<t_j$, whereas visibility of $(i,k)$
+requires the reverse. This observation, also \cite[Corollary 5]{GMS},
+holds even with ties.
+
+Write $C_r$ for the number of height assignments with no forbidden
+visible pair. Tied heights are auxiliary objects, not legal
+simultaneous presses. The required count is
+\begin{equation}\label{extract}
+ \sum_{r=0}^{n}(-1)^{n-r}\binom nr C_r .
+\end{equation}
+Indeed, for each subset $S\subseteq[n]$ of size $r$, the assignments
+with all heights in $S$ and endpoint height $n$ are tested just
+as after increasing relabeling from $[r]$, since only strict
+comparisons matter. In the signed sum an assignment using $U$
+gets weight $\sum_{U\subseteq S\subseteq[n]}(-1)^{n-|S|}$.
+This is zero unless $U=[n]$, when it is one. A surjection between
+two $n$-sets is a bijection. Deleting in increasing height now
+visits every single-step state, as required.
+
+For example, the all-white two-site path gives the word $0101$.
+If the two heights differ, one of $(0,2)$ and $(1,3)$ is visible;
+if they tie, neither is. Thus $C_r=r$, although no first press
+is possible. The cancellation $2-2\cdot1=0$ is essential.
+
+\section{Subtracting the first conflict}
+
+On $[a,b]$ with $a<b$ fix the endpoint heights $x,r$ respectively,
+where $0\le x\le r$, and give every interior site an arbitrary height
+in $[r]$. Write $G_{ab}(r,x)$ for the count passing all pair tests
+inside the interval. Write $H_{ab}(r,x)$ for the count passing
+all of them \emph{except that the single pair $(a,b)$ is not tested}.
+Put $P_{ab}(r)=H_{ab}(r,r)$ and $d_{ij}=\ind_{\{(i,j)\in\bad\}}$.
+We need $C_r=G_{0,n+1}(r,r)$.
+
+\begin{lemma}[Lowering the endpoints]\label{cap}
+Suppose the endpoints of an interval are visible to one another,
+with heights $u,v$, and the interior heights were drawn from $[r]$
+where $m=\min(u,v)\le r$. The number of fillings passing every
+test other than the outer pair, subject to that visibility,
+is $P_{ab}(m)$.
+\end{lemma}
+\begin{proof}
+Visibility restricts every interior height to $[m]$. Replace both
+endpoints by $m$. In a test involving one endpoint and an interior
+site, that endpoint is still higher than every interior site.
+Tests not involving either endpoint have not changed. Thus keeping
+the interior heights gives the desired bijection.
+\end{proof}
+
+By this lemma, for all widths,
+\begin{equation}\label{gate}
+ G_{ab}(r,x)=H_{ab}(r,x)-d_{ab}P_{ab}(x).
+\end{equation}
+For adjacent endpoints $H_{a,a+1}(r,x)=1$. For $b>a+1$ we claim
+\begin{align}
+ H_{ab}(r,x)
+ &=\sum_{z\in[r]}G_{a+1,b}(r,z) \notag\\
+ &\quad-\sum_{a<j<b}d_{aj}\sum_{z\in[r]}
+     P_{aj}(\min(x,z))\,G_{jb}(r,z). \label{rec}
+\end{align}
+
+\begin{proof}[Proof of \eqref{rec}]
+The first sum tests only the suffix starting at $a+1$, whose first
+height is $z$. Every excluded filling that passed the suffix test
+has a least $j<b$ with $(a,j)$ forbidden and visible. This is
+the first conflict in \emph{spatial} order, not in clock order.
+Fix this $j$ and its height $z$.
+
+On $[a,j]$ all tests other than the outer one must pass: those
+starting at $a$ by minimality, the others by suffix validity.
+Moreover the outer pair must be visible, giving the left factor
+by Lemma~\ref{cap}. All tests on $[j,b]$ must pass, giving the
+right factor. Conversely, glue such fillings, with the original
+heights $x,z$ restored on the left. Any suffix test not contained
+in one of the two pieces has endpoints $i,k$ with $a<i<j<k$.
+It cannot see across the visible pair $(a,j)$. Thus the whole
+suffix passes and $j$ really is the first conflict. The shared
+height is fixed, so the product counts each such filling once.
+This also works for $j=a+1$, whose left interior is empty.
+\end{proof}
+
+\begin{proof}[Algorithm and bounds for Theorem~\ref{main}]
+Increase $r$ from zero through $n$. For each $r$ increase the width
+$b-a$. Compute the whole row of $H$ before applying \eqref{gate};
+hence $P_{ab}(r)$ is available even for $x=r$. Every term of
+\eqref{rec} uses a smaller width and a clock size at most $r$.
+Empty sums handle $r=0$.
+
+For fixed $a,b,r,j$ let $p_z=P_{aj}(z)$ and $w_z=G_{jb}(r,z)$.
+The inner sum for a given $x$ is
+\[
+ \sum_{z<x}p_z w_z+p_x\sum_{x\le z<r}w_z ,
+ \qquad 0\le x\le r,
+\]
+where the first sum is over $z\in[r]$. Start with zero and the
+full sum of $w_z$ as the two running sums. After using row index
+$x<r$, add $p_xw_x$ to the first and subtract $w_x$ from the
+second. This costs $O(r+1)$ for all $x$ together. There are
+$O(n^3)$ triples $a,j,b$ and $\sum_{r=0}^n(r+1)=O(n^2)$.
+The tables indexed by $a,b,r,x$ occupy $O(n^4)$ cells.
+
+Each count is at most $(n+1)^n$. Products and partial sums of
+polynomially many such products have $O(n\log n)$ bits, as do
+the signed terms and partial sums of \eqref{extract} since the
+binomial weights sum to $2^n$. Pascal addition suffices for these
+weights. Standard integer arithmetic therefore gives polynomial
+bit time. Lemma~\ref{word} proves the path specialization.
+\end{proof}
+
+\paragraph{A check with both successes and ties.}
+For $w=1111$ the word is $012012$ and the forbidden pairs are
+$(0,3),(1,4),(2,5)$. At $r=2$ the suffix test on $[1,5]$
+allows 13 of the 16 fillings: the pair $(1,4)$ excludes $1001$
+and $(2,5)$ excludes $0100,1100$, listing heights at sites
+1 through 4. The subtraction at $j=3$ removes $0010$ and
+$0011$. Indeed $z=1$ is necessary, the first two heights must
+then both be zero, and the fourth is free. Thus $C_2=11$.
+For $r=0,1,2,3,4$ the full row is $(0,1,11,44,118)$;
+\eqref{extract} gives $118-4\cdot44+6\cdot11-4=4$.
+
+\section{What differs from the earlier proof?}
+
+The distinction is not simply between three colors and a binary
+matrix. In the matrix description of pressing \cite{CD}, the path
+matrix has diagonal $w_i$ and ones immediately off the diagonal.
+Ferudun \cite[Lemmas 2--3 and Proposition 4]{F} uses restriction
+to the pressed set and rank loss under legal pivots. A singular
+interval admits no full order; on a nonsingular interval the
+last press is forced legal after all other sites have been pressed
+legally. One chooses that last site, multiplies the two smaller
+full counts and counts their shuffles by a binomial coefficient.
+The resulting algorithm takes $O(n^3)$ arithmetic operations.
+
+In fact the determinant test alone can be recovered from our
+colors. Identify the three colors with the nonzero vectors of
+$\mathbb F_2^2$, calling the corresponding vectors $v_i$. Then
+$v_{i+1}=v_{i-1}+w_i v_i$. For fixed $a$ the bracket
+$\det(v_a,v_b)$ starts at zero for $b=a$ and one for $b=a+1$,
+and obeys the same two-term recursion in $b$. Expansion along
+the last row of the tridiagonal matrix on sites $a+1,\ldots,b-1$
+gives exactly these values for $b>a$ (empty determinant one,
+one-site determinant $w_{a+1}$). Thus $c_a\ne c_b$ simply says
+this determinant is nonzero. Substituting that test into a
+last-site recursion would not be a different argument.
+
+Instead \eqref{rec} counts assignments with possible ties and an
+asymmetric boundary. The cut is a \emph{failure} in a larger set
+of assignments; its height need not be maximal and can be shared
+by sites to its right. Independence of the two factors follows
+from a crossing obstruction, not from splitting the path at its
+last press. No binomial shuffle is performed. In the example
+$0101$ even an interval rejected by the determinant test has
+nonzero clock counts. These intermediate counts therefore cannot
+be the old interval counts under a renaming. The only binomial
+coefficients in our algorithm remove unused heights globally.
+One could also attack the final permutation problem by conditioning
+on a maximum; we do not suggest that the more general pair formulation
+rules out that approach.
+
+The recent algebraic extension \cite{CLW} considers, among other
+things, colorings admitting a prescribed sequence, rather than the
+count here with the coloring fixed. The connectivity result
+\cite{Z} concerns changes between sequences, not their number.
+We claim no first use of visibility, proper buildings or
+inclusion--exclusion.
+
+\section{Verification and limits}
+
+In \texttt{Key.lean}, sites are natural numbers, with only input
+bits $1$ through $n$ read. A schedule in the count is a surjective
+map from $\mathrm{Fin}\ n$ to itself, hence a permutation assigning
+each site its deletion time. The two permanent sites have time $n$.
+The predicate \texttt{traceBits} starts with the input bits and
+toggles at a site when one of its current flanks is deleted.
+It can continue through a forbidden move, but \texttt{wins} checks
+the pressed bit at \emph{every} time before counting that map.
+Theorems in namespace \texttt{Clocks} cover the following steps:
+\begin{itemize}
+\item \texttt{encoded}, \texttt{advance} and \texttt{play} prove
+the word and visibility reduction. \texttt{relabel},
+\texttt{cancel} and \texttt{fullCount} prove \eqref{extract}.
+\item \texttt{firstBad} identifies a unique failing cut.
+\texttt{clip}, \texttt{capped} and \texttt{gate} prove the endpoint
+reduction and \eqref{gate}. \texttt{packBij} splits the positions,
+and \texttt{conflict} proves the product count.
+\texttt{baseH}, \texttt{recurrence} and \texttt{top} give the
+initial condition, \eqref{rec} and the complete clock count.
+\item \texttt{Rules} specifies the finite table entries required.
+\texttt{consistent} shows that the combinatorial counts satisfy it.
+\texttt{correct} proves uniqueness on the domain by width induction.
+\texttt{algorithm} gives the exact full-press count from any such
+tables without assuming a matrix criterion or a solution to the
+counting problem.
+\end{itemize}
+The formal result is an identity and a recurrence specification.
+The running sums, loop implementation, storage and bit bounds,
+and the comparison with determinants are paper arguments, not
+verified machine code or a formal complexity theorem.
+
+The independent regression in \texttt{check.py} uses heights shifted
+up by one. For each of the 1,023 binary inputs through length nine
+it compares with direct recursion on the first legal deletion,
+including both neighbor flips. Their counts at length $n$ sum to
+$n!$: each order uniquely prescribes every starting bit by the
+parity of the earlier flips at that site, determined by the order
+alone. For $0\le n\le3$ the test also compares all $C_r$,
+$0\le r\le n$, with explicit assignments for all 1,098 forbidden
+pair systems, including adjacent and outer pairs.
+
+\paragraph{Offline reproduction.}
+Use the native Lean 4.36.0 binary, precompiled Mathlib revision
+\texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842} and dependencies,
+and Python 3.10 or later. Set \texttt{TOOLBIN} to the absolute
+directory of the native binary and \texttt{LEAN\_PATH} to the
+colon-separated absolute dependency directories. From the package
+root run \texttt{sh verify.sh}. The recorded 24 axiom reports
+use only subsets of \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. Build the PDF separately with
+\texttt{tectonic --only-cached --untrusted paper/main.tex}.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{BFM} E. Bixby, T. Flint and I. Mikl\'os,
+\href{https://doi.org/10.2140/involve.2016.9.41}{Proving the pressing
+game conjecture on linear graphs}, Involve 9 (2016), 41--56.
+\bibitem{CD} J. Cooper and J. Davis,
+\href{https://arxiv.org/abs/1502.07450}{Successful pressing sequences
+for a bicolored graph and binary matrices}, arXiv:1502.07450.
+\bibitem{CLW} J. Cooper, D. Liming and H. Whitlatch,
+\href{https://arxiv.org/abs/2612.12450}{Algebraic positive definiteness
+and pressing sequences}, arXiv:2612.12450.
+\bibitem{F} A. Ferudun,
+\href{https://eulersolve.org/papers/amr-030-0046/}{Exact counting and
+uniform sampling of pressing sequences on paths and cycles},
+EulerSolve Research Papers, AMR-030-0046, preprint, 25 October 2026.
+\href{https://eulersolve.org/papers/amr-030-0046/paper.pdf?v=dc3ebc75fe08\#page=2}{Sections 2--3, pp.~2--3}.
+\bibitem{GMS} G. Gutin, T. Mansour and S. Severini,
+\href{https://arxiv.org/abs/1010.1850}{A characterization of horizontal
+visibility graphs and combinatorics on words}, arXiv:1010.1850.
+\bibitem{HL} A. E. Holroyd and T. M. Liggett,
+\href{https://doi.org/10.1017/fmp.2016.7}{Finitely dependent coloring},
+Forum Math. Pi 4 (2016), e9.
+\href{https://arxiv.org/pdf/1403.2448\#page=11}{Author version, p.~11}.
+\bibitem{M} I. Mikl\'os,
+\href{https://drops.dagstuhl.de/storage/04dagstuhl-reports/volume13/issue03/23121/DagRep.13.3.49/DagRep.13.3.49.pdf\#page=23}{Number of Successful Pressing sequences of black-and-white lines},
+\S4.8, p.~71, in D. Bevan, M. B\'ona and I. Mikl\'os (eds.),
+\href{https://doi.org/10.4230/DagRep.13.3.49}{Pattern Avoidance,
+Statistical Mechanics and Computational Complexity}, Dagstuhl
+Seminar 23121, Dagstuhl Reports 13(3) (2023), 49--73.
+\bibitem{Z} A. S. Ziegler,
+\href{https://hexagonmath.org/2612.09924v1}{The pressing game conjecture:
+sharp connectivity at radius four}, Hexagon 2612.09924v1, preprint.
+\end{thebibliography}
+\end{document}

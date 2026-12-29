@@ -1,0 +1,48 @@
+$ sh verify.sh
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'Clocks.noCross' depends on axioms: [propext, Quot.sound]
+'Clocks.firstBad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.toggle3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.encoded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.play' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.fullCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.clip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.capped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.gate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.packBij' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.conflict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.baseH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.tailTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.subtractOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clocks.algorithm' depends on axioms: [propext, Classical.choice, Quot.sound]
+n=0 inputs=1 total=1
+n=1 inputs=2 total=1
+n=2 inputs=4 total=2
+n=3 inputs=8 total=6
+n=4 inputs=16 total=24
+n=5 inputs=32 total=120
+n=6 inputs=64 total=720
+n=7 inputs=128 total=5040
+n=8 inputs=256 total=40320
+n=9 inputs=512 total=362880
+n=0 forbidden systems=2: all clock counts agree
+n=1 forbidden systems=8: all clock counts agree
+n=2 forbidden systems=64: all clock counts agree
+n=3 forbidden systems=1024: all clock counts agree
+1111 clock row: [0, 1, 11, 44, 118]
+0 0
+1 1
+11 0
+101 0
+1111 4
+10100101 448
+exit=0
