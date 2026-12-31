@@ -1,5 +1,7 @@
 # Counting full pressing sequences on paths by forbidden visibility
 
+[Zenodo archive](https://doi.org/10.5281/zenodo.25834086)
+
 **Independent preprint · 2026-12-29** · [Yuanhongde Wang](https://orcid.org/0009-0002-0915-1481) · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex)
 
 Another proof of the known polynomial-time answer to [István Miklós, Dagstuhl Seminar 23121, §4.8, p. 71, first question](https://drops.dagstuhl.de/storage/04dagstuhl-reports/volume13/issue03/23121/DagRep.13.3.49/DagRep.13.3.49.pdf#page=23). Count all permutations that legally press every site of an arbitrary black-and-white path, including the final singleton. [Ferudun, Proposition 4](https://eulersolve.org/papers/amr-030-0046/paper.pdf?v=dc3ebc75fe08#page=3) uses a determinant test, a last vertex and shuffles. Here tied heights, subtraction at the first forbidden visible pair and global cancellation give O(n^5) arithmetic operations also for arbitrary forbidden pairs. The three-color endpoint test alone is equivalent to the old determinant gate. No speedup, priority, shorter-sequence, cycle or mixing claim.
